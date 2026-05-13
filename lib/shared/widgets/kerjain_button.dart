@@ -3,6 +3,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_text_styles.dart';
 
 enum ButtonVariant { solid, outlined, ghost }
+
 enum ButtonColor { red, white, black }
 
 class KerjainButton extends StatelessWidget {
@@ -38,9 +39,7 @@ class KerjainButton extends StatelessWidget {
           )
         : Text(
             label,
-            style: AppTextStyles.buttonText.copyWith(
-              color: _getTextColor(),
-            ),
+            style: AppTextStyles.buttonText.copyWith(color: _getTextColor()),
           );
 
     final buttonStyle = ElevatedButton.styleFrom(

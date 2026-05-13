@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_flutter/lucide_flutter.dart';
 import 'package:provider/provider.dart';
+
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_text_styles.dart';
 import '../../auth/providers/auth_provider.dart';
@@ -12,8 +13,12 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final user = context.watch<AuthProvider>().currentUser;
+
     final isFreelancer = user?.role == 'freelancer';
-    final initials = user?.name.isNotEmpty == true ? user!.name[0].toUpperCase() : 'U';
+
+    final initials = user?.name.isNotEmpty == true
+        ? user!.name[0].toUpperCase()
+        : 'U';
 
     void handleLogout() {
       showDialog(
@@ -21,20 +26,36 @@ class ProfileScreen extends StatelessWidget {
         builder: (ctx) => AlertDialog(
           backgroundColor: AppColors.dark,
           shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
-          title: Text('Keluar?', style: AppTextStyles.headingLarge.copyWith(color: AppColors.white)),
-          content: Text('Yakin ingin keluar dari KerjaIn?', style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textGray)),
+          title: Text(
+            'Keluar?',
+            style: AppTextStyles.headingLarge.copyWith(color: AppColors.white),
+          ),
+          content: Text(
+            'Yakin ingin keluar dari KerjaIn?',
+            style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textGray),
+          ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: Text('Batal', style: AppTextStyles.bodyMedium.copyWith(color: AppColors.white)),
+              child: Text(
+                'Batal',
+                style: AppTextStyles.bodyMedium.copyWith(
+                  color: AppColors.white,
+                ),
+              ),
             ),
             TextButton(
               onPressed: () {
                 Navigator.pop(ctx);
+
                 context.read<AuthProvider>().logout();
+
                 context.go('/login');
               },
-              child: Text('Keluar', style: AppTextStyles.bodyMedium.copyWith(color: AppColors.red)),
+              child: Text(
+                'Keluar',
+                style: AppTextStyles.bodyMedium.copyWith(color: AppColors.red),
+              ),
             ),
           ],
         ),
@@ -45,180 +66,267 @@ class ProfileScreen extends StatelessWidget {
       backgroundColor: AppColors.black,
       body: SafeArea(
         child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Header
+              // =========================
+              // PROFILE HEADER
+              // =========================
               Container(
-                padding: const EdgeInsets.all(20),
-                decoration: const BoxDecoration(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 32,
+                ),
+                decoration: BoxDecoration(
                   color: AppColors.dark,
-                  border: Border(bottom: BorderSide(color: AppColors.lightGray, width: 1)),
+                  border: Border.all(color: AppColors.lightGray, width: 1),
                 ),
                 child: Column(
                   children: [
+                    // avatar
                     Stack(
+                      clipBehavior: Clip.none,
                       children: [
-                        CircleAvatar(
-                          radius: 44,
-                          backgroundColor: AppColors.red,
-                          child: Text(initials, style: AppTextStyles.displayLarge.copyWith(fontSize: 28)),
+                        Container(
+                          width: 92,
+                          height: 92,
+                          decoration: BoxDecoration(
+                            color: AppColors.red,
+                            border: Border.all(
+                              color: AppColors.lightGray,
+                              width: 1,
+                            ),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Center(
+                            child: Text(
+                              initials,
+                              style: AppTextStyles.displayLarge.copyWith(
+                                fontSize: 30,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
                         ),
+
                         Positioned(
-                          bottom: 0,
-                          right: 0,
+                          bottom: -2,
+                          right: -2,
                           child: Container(
-                            width: 28,
-                            height: 28,
+                            width: 32,
+                            height: 32,
                             decoration: BoxDecoration(
-                              color: AppColors.black,
-                              border: Border.all(color: AppColors.lightGray, width: 1),
+                              color: AppColors.midGray,
+                              border: Border.all(color: AppColors.lightGray),
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(LucideIcons.camera, color: AppColors.white, size: 14),
+                            child: const Icon(
+                              LucideIcons.camera,
+                              color: AppColors.white,
+                              size: 15,
+                            ),
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 16),
-                    Text(user?.name ?? 'Guest User', style: AppTextStyles.headingLarge.copyWith(fontSize: 18)),
+
+                    const SizedBox(height: 20),
+
+                    // name
+                    Text(
+                      user?.name ?? 'Guest User',
+                      textAlign: TextAlign.center,
+                      style: AppTextStyles.headingLarge.copyWith(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+
                     const SizedBox(height: 8),
+
+                    // email
+                    Text(
+                      user?.email ?? '-',
+                      textAlign: TextAlign.center,
+                      style: AppTextStyles.bodyMedium.copyWith(
+                        color: AppColors.textGray,
+                      ),
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    // role badge
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 6,
+                      ),
                       decoration: BoxDecoration(
                         color: isFreelancer ? AppColors.red : AppColors.midGray,
+                        border: Border.all(
+                          color: isFreelancer
+                              ? AppColors.red
+                              : AppColors.lightGray,
+                        ),
                       ),
                       child: Text(
                         (user?.role ?? 'client').toUpperCase(),
                         style: AppTextStyles.bodySmall.copyWith(
-                          color: isFreelancer ? AppColors.white : AppColors.textGray,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
+                          color: isFreelancer
+                              ? AppColors.white
+                              : AppColors.textGray,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1,
                         ),
                       ),
                     ),
-                    const SizedBox(height: 20),
-                    OutlinedButton(
-                      onPressed: () {},
-                      style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: AppColors.white),
-                        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
-                        minimumSize: const Size(0, 36),
-                      ),
-                      child: Text('Edit Profil', style: AppTextStyles.bodyMedium.copyWith(color: AppColors.white)),
-                    ),
-                  ],
-                ),
-              ),
 
-              // Stats Row
-              if (isFreelancer)
-                Row(
-                  children: [
-                    _buildStatBox('Layanan', '5'),
-                    Container(width: 1, height: 80, color: AppColors.lightGray),
-                    _buildStatBox('Booking', '24'),
-                    Container(width: 1, height: 80, color: AppColors.lightGray),
-                    _buildStatBox('Rating', '4.9★'),
-                  ],
-                ),
-              
-              const SizedBox(height: 24),
-              
-              // Informasi
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Text('Informasi', style: AppTextStyles.headingLarge.copyWith(fontSize: 16)),
-              ),
-              const SizedBox(height: 12),
-              Container(
-                decoration: BoxDecoration(
-                  color: AppColors.dark,
-                  border: Border.all(color: AppColors.lightGray, width: 1),
-                ),
-                child: Column(
-                  children: [
-                    _buildInfoRow(LucideIcons.mail, 'Email', user?.email ?? '-'),
-                    const Divider(height: 1, color: AppColors.lightGray),
-                    _buildInfoRow(LucideIcons.phone, 'Telepon', user?.phone ?? '-'),
-                    const Divider(height: 1, color: AppColors.lightGray),
-                    _buildInfoRow(LucideIcons.fileText, 'Bio', user?.bio ?? 'Belum ada bio.'),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 24),
+                    const SizedBox(height: 24),
 
-              // Portofolio Section (freelancer only)
-              if (isFreelancer) ...[
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text('Portofolio', style: AppTextStyles.headingLarge.copyWith(fontSize: 16)),
-                      TextButton(
+                    SizedBox(
+                      width: double.infinity,
+                      height: 48,
+                      child: OutlinedButton(
                         onPressed: () {},
-                        style: TextButton.styleFrom(
-                          padding: EdgeInsets.zero,
-                          minimumSize: Size.zero,
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        style: OutlinedButton.styleFrom(
+                          side: const BorderSide(color: AppColors.lightGray),
+                          backgroundColor: AppColors.midGray,
+                          shape: const RoundedRectangleBorder(
+                            borderRadius: BorderRadius.zero,
+                          ),
                         ),
-                        child: Text('Tambah', style: AppTextStyles.bodyMedium.copyWith(color: AppColors.red)),
+                        child: Text(
+                          'Edit Profil',
+                          style: AppTextStyles.bodyMedium.copyWith(
+                            color: AppColors.white,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       ),
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 20),
+
+              // =========================
+              // STATS
+              // =========================
+              if (isFreelancer)
+                Container(
+                  decoration: BoxDecoration(
+                    color: AppColors.dark,
+                    border: Border.all(color: AppColors.lightGray),
+                  ),
+                  child: Row(
+                    children: [
+                      _buildStatItem('5', 'Layanan'),
+                      _divider(),
+                      _buildStatItem('24', 'Booking'),
+                      _divider(),
+                      _buildStatItem('4.9', 'Rating'),
                     ],
                   ),
                 ),
-                const SizedBox(height: 12),
-                GridView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 3,
-                    crossAxisSpacing: 8,
-                    mainAxisSpacing: 8,
-                  ),
-                  itemCount: 4,
-                  itemBuilder: (context, index) {
-                    return Container(
-                      decoration: BoxDecoration(
-                        color: AppColors.midGray,
-                        border: Border.all(color: AppColors.lightGray, width: 1),
-                      ),
-                      child: const Icon(LucideIcons.image, color: AppColors.textGray),
-                    );
-                  },
-                ),
-                const SizedBox(height: 24),
-              ],
 
-              // Menu
+              if (isFreelancer) const SizedBox(height: 20),
+
+              // =========================
+              // INFORMATION
+              // =========================
+              _buildSectionTitle('Informasi'),
+
+              const SizedBox(height: 12),
+
               Container(
-                margin: const EdgeInsets.symmetric(horizontal: 20),
                 decoration: BoxDecoration(
                   color: AppColors.dark,
-                  border: Border.all(color: AppColors.lightGray, width: 1),
+                  border: Border.all(color: AppColors.lightGray),
+                ),
+                child: Column(
+                  children: [
+                    _buildInfoTile(
+                      icon: LucideIcons.mail,
+                      title: 'Email',
+                      value: user?.email ?? '-',
+                    ),
+
+                    _line(),
+
+                    _buildInfoTile(
+                      icon: LucideIcons.phone,
+                      title: 'Telepon',
+                      value: user?.phone ?? '-',
+                    ),
+
+                    _line(),
+
+                    _buildInfoTile(
+                      icon: LucideIcons.fileText,
+                      title: 'Bio',
+                      value: user?.bio ?? 'Belum ada bio.',
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 20),
+
+              // =========================
+              // MENU
+              // =========================
+              _buildSectionTitle('Menu'),
+
+              const SizedBox(height: 12),
+
+              Container(
+                decoration: BoxDecoration(
+                  color: AppColors.dark,
+                  border: Border.all(color: AppColors.lightGray),
                 ),
                 child: Column(
                   children: [
                     if (isFreelancer) ...[
-                      _buildMenuItem(LucideIcons.briefcase, 'Layanan Saya'),
-                      const Divider(height: 1, color: AppColors.lightGray),
+                      _buildMenuItem(
+                        icon: LucideIcons.briefcase,
+                        title: 'Layanan Saya',
+                      ),
+                      _line(),
                     ],
-                    _buildMenuItem(LucideIcons.star, 'Ulasan Saya'),
-                    const Divider(height: 1, color: AppColors.lightGray),
-                    _buildMenuItem(LucideIcons.settings, 'Pengaturan'),
-                    const Divider(height: 1, color: AppColors.lightGray),
-                    _buildMenuItem(LucideIcons.helpCircle, 'Bantuan'),
-                    const Divider(height: 1, color: AppColors.lightGray),
-                    ListTile(
-                      leading: const Icon(LucideIcons.logOut, color: AppColors.red),
-                      title: Text('Keluar', style: AppTextStyles.bodyMedium.copyWith(color: AppColors.red, fontSize: 14)),
+
+                    _buildMenuItem(
+                      icon: LucideIcons.star,
+                      title: 'Ulasan Saya',
+                    ),
+
+                    _line(),
+
+                    _buildMenuItem(
+                      icon: LucideIcons.settings,
+                      title: 'Pengaturan',
+                    ),
+
+                    _line(),
+
+                    _buildMenuItem(
+                      icon: LucideIcons.helpCircle,
+                      title: 'Bantuan',
+                    ),
+
+                    _line(),
+
+                    _buildMenuItem(
+                      icon: LucideIcons.logOut,
+                      title: 'Keluar',
+                      isLogout: true,
                       onTap: handleLogout,
                     ),
                   ],
                 ),
               ),
+
               const SizedBox(height: 40),
             ],
           ),
@@ -227,50 +335,125 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildStatBox(String label, String count) {
+  Widget _divider() {
+    return Container(width: 1, height: 72, color: AppColors.lightGray);
+  }
+
+  Widget _line() {
+    return const Divider(height: 1, thickness: 1, color: AppColors.lightGray);
+  }
+
+  Widget _buildSectionTitle(String title) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Text(
+        title.toUpperCase(),
+        style: AppTextStyles.bodySmall.copyWith(
+          color: AppColors.textGray,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 1.2,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStatItem(String value, String label) {
     return Expanded(
-      child: Container(
-        height: 80,
-        color: AppColors.dark,
+      child: SizedBox(
+        height: 72,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(count, style: AppTextStyles.displayLarge.copyWith(color: AppColors.red, fontSize: 20)),
+            Text(
+              value,
+              style: AppTextStyles.displayLarge.copyWith(
+                fontSize: 22,
+                color: AppColors.red,
+              ),
+            ),
+
             const SizedBox(height: 4),
-            Text(label, style: AppTextStyles.bodySmall.copyWith(fontSize: 11)),
+
+            Text(
+              label,
+              style: AppTextStyles.bodySmall.copyWith(
+                color: AppColors.textGray,
+              ),
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildInfoRow(IconData icon, String label, String value) {
+  Widget _buildInfoTile({
+    required IconData icon,
+    required String title,
+    required String value,
+  }) {
     return Padding(
       padding: const EdgeInsets.all(16),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: AppColors.textGray, size: 16),
-          const SizedBox(width: 12),
-          SizedBox(
-            width: 80,
-            child: Text(label, style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textGray, fontSize: 13)),
-          ),
+          Icon(icon, size: 18, color: AppColors.textGray),
+
+          const SizedBox(width: 14),
+
           Expanded(
-            child: Text(value, style: AppTextStyles.bodyMedium.copyWith(color: AppColors.white, fontSize: 13)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: AppColors.textGray,
+                  ),
+                ),
+
+                const SizedBox(height: 6),
+
+                Text(
+                  value,
+                  style: AppTextStyles.bodyMedium.copyWith(
+                    color: AppColors.white,
+                    height: 1.5,
+                  ),
+                ),
+              ],
+            ),
           ),
-          const Icon(LucideIcons.chevronRight, color: AppColors.textGray, size: 16),
         ],
       ),
     );
   }
 
-  Widget _buildMenuItem(IconData icon, String title) {
+  Widget _buildMenuItem({
+    required IconData icon,
+    required String title,
+    bool isLogout = false,
+    VoidCallback? onTap,
+  }) {
     return ListTile(
-      leading: Icon(icon, color: AppColors.textGray),
-      title: Text(title, style: AppTextStyles.bodyMedium.copyWith(color: AppColors.white, fontSize: 14)),
-      trailing: const Icon(LucideIcons.chevronRight, color: AppColors.textGray, size: 16),
-      onTap: () {},
+      onTap: onTap ?? () {},
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+      leading: Icon(
+        icon,
+        color: isLogout ? AppColors.red : AppColors.textGray,
+        size: 20,
+      ),
+      title: Text(
+        title,
+        style: AppTextStyles.bodyMedium.copyWith(
+          color: isLogout ? AppColors.red : AppColors.white,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
+      trailing: Icon(
+        LucideIcons.chevronRight,
+        color: isLogout ? AppColors.red : AppColors.textGray,
+        size: 18,
+      ),
     );
   }
 }

@@ -13,7 +13,7 @@ class MessageListScreen extends StatefulWidget {
 }
 
 class _MessageListScreenState extends State<MessageListScreen> {
-  final _searchController = TextEditingController();
+  final TextEditingController _searchController = TextEditingController();
 
   final List<Map<String, dynamic>> _dummyMessages = [
     {
@@ -48,89 +48,208 @@ class _MessageListScreenState extends State<MessageListScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Header
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-              child: Text('Pesan', style: AppTextStyles.displayLarge.copyWith(fontSize: 22)),
+              padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
+              child: Text(
+                'Pesan',
+                style: AppTextStyles.displayLarge.copyWith(
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ),
+
+            // Search Input
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: KerjainInput(
                 label: '',
                 hint: 'Cari percakapan...',
                 controller: _searchController,
-                suffixIcon: const Icon(LucideIcons.search, color: AppColors.textGray, size: 20),
+                suffixIcon: const Icon(
+                  LucideIcons.search,
+                  color: AppColors.textGray,
+                  size: 20,
+                ),
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
+
+            // Message List or Empty State
             Expanded(
               child: _dummyMessages.isEmpty
-                  ? Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(LucideIcons.messageSquareOff, color: AppColors.textGray, size: 48),
-                          const SizedBox(height: 16),
-                          Text('Belum ada pesan', style: AppTextStyles.headingLarge.copyWith(fontSize: 16)),
-                        ],
-                      ),
-                    )
-                  : ListView.builder(
+                  ? _buildEmptyState()
+                  : ListView.separated(
+                      padding: const EdgeInsets.only(bottom: 24),
                       itemCount: _dummyMessages.length,
+                      separatorBuilder: (context, index) => const Divider(
+                        color: AppColors.lightGray,
+                        height: 1,
+                        thickness: 1,
+                        indent:
+                            84, // Align with text content (Avatar width + paddings)
+                      ),
                       itemBuilder: (context, index) {
-                        final msg = _dummyMessages[index];
-                        return GestureDetector(
-                          onTap: () => context.go('/bookings/${msg['booking_id']}'),
-                          child: Container(
-                            padding: const EdgeInsets.all(16),
-                            decoration: const BoxDecoration(
-                              color: AppColors.dark,
-                              border: Border(bottom: BorderSide(color: AppColors.lightGray, width: 1)),
-                            ),
-                            child: Row(
-                              children: [
-                                CircleAvatar(
-                                  radius: 22,
-                                  backgroundColor: AppColors.red,
-                                  child: Text(msg['initials'], style: AppTextStyles.bodyLarge.copyWith(fontWeight: FontWeight.w600)),
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(msg['name'], style: AppTextStyles.bodyLarge.copyWith(fontSize: 14, fontWeight: FontWeight.w600)),
-                                      const SizedBox(height: 4),
-                                      Text(
-                                        msg['last_message'],
-                                        style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textGray, fontSize: 13),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.end,
-                                  children: [
-                                    Text(msg['time'], style: AppTextStyles.bodySmall.copyWith(color: AppColors.textGray, fontSize: 11)),
-                                    const SizedBox(height: 6),
-                                    if (msg['unread'])
-                                      Container(
-                                        width: 8,
-                                        height: 8,
-                                        decoration: const BoxDecoration(color: AppColors.red, shape: BoxShape.circle),
-                                      ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
+                        return _buildMessageTile(_dummyMessages[index]);
                       },
                     ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmptyState() {
+    return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      children: [
+        SizedBox(height: MediaQuery.of(context).size.height * 0.15),
+        Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  color: AppColors.dark,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppColors.lightGray, width: 1),
+                ),
+                child: const Icon(
+                  LucideIcons.messageSquareOff,
+                  color: AppColors.textGray,
+                  size: 48,
+                ),
+              ),
+              const SizedBox(height: 24),
+              Text(
+                'Belum ada pesan',
+                style: AppTextStyles.headingLarge.copyWith(
+                  fontSize: 18,
+                  color: AppColors.white,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Percakapan dengan klien atau freelancer\nakan muncul di sini.',
+                textAlign: TextAlign.center,
+                style: AppTextStyles.bodyMedium.copyWith(
+                  fontSize: 14,
+                  color: AppColors.textGray,
+                  height: 1.4,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildMessageTile(Map<String, dynamic> msg) {
+    final bool isUnread = msg['unread'] ?? false;
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () => context.go('/bookings/${msg['booking_id']}'),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          child: Row(
+            children: [
+              // Avatar
+              Container(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: isUnread
+                        ? AppColors.red.withOpacity(0.5)
+                        : Colors.transparent,
+                    width: 2,
+                  ),
+                ),
+                child: CircleAvatar(
+                  radius: 24,
+                  backgroundColor: isUnread ? AppColors.red : AppColors.midGray,
+                  child: Text(
+                    msg['initials'],
+                    style: AppTextStyles.bodyLarge.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: isUnread ? AppColors.white : AppColors.textGray,
+                      fontSize: 18,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 16),
+
+              // Message Content
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      msg['name'],
+                      style: AppTextStyles.bodyLarge.copyWith(
+                        fontSize: 15,
+                        fontWeight: isUnread
+                            ? FontWeight.w700
+                            : FontWeight.w600,
+                        color: AppColors.white,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      msg['last_message'],
+                      style: AppTextStyles.bodyMedium.copyWith(
+                        color: isUnread ? AppColors.white : AppColors.textGray,
+                        fontSize: 13,
+                        fontWeight: isUnread
+                            ? FontWeight.w500
+                            : FontWeight.w400,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+
+              // Time and Indicator
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    msg['time'],
+                    style: AppTextStyles.bodySmall.copyWith(
+                      color: isUnread ? AppColors.red : AppColors.textGray,
+                      fontSize: 12,
+                      fontWeight: isUnread ? FontWeight.w600 : FontWeight.w500,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  if (isUnread)
+                    Container(
+                      width: 10,
+                      height: 10,
+                      decoration: const BoxDecoration(
+                        color: AppColors.red,
+                        shape: BoxShape.circle,
+                      ),
+                    )
+                  else
+                    const SizedBox(
+                      height: 10,
+                    ), // Placeholder to maintain vertical alignment
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

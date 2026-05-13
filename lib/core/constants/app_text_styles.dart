@@ -54,4 +54,9 @@ class AppTextStyles {
     fontWeight: FontWeight.w600,
     color: AppColors.white,
   );
+
+  static TextStyle link = bodyMedium.copyWith(
+    color: AppColors.red,
+    decoration: TextDecoration.underline,
+  );
 }

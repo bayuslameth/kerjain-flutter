@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:lucide_flutter/lucide_flutter.dart';
 import 'package:provider/provider.dart';
+
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_text_styles.dart';
 import '../../auth/providers/auth_provider.dart';
-import '../../../shared/widgets/service_card.dart';
-import '../../../shared/widgets/freelancer_card.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -17,368 +15,445 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   String _selectedCategory = 'Semua';
-  int _currentBannerPage = 0;
-  final PageController _pageController = PageController();
 
   final List<String> _categories = [
-    'Semua', 'Desain', 'Fotografi', 'Web Dev', 'Video', 'Penulisan', 'Marketing', 'Lainnya'
+    'Semua',
+    'Desain',
+    'Fotografi',
+    'Web Dev',
+    'Video',
+    'Penulisan',
+    'Marketing',
+  ];
+
+  final List<Map<String, dynamic>> _services = [
+    {
+      'title': 'UI/UX Mobile Design',
+      'category': 'Desain',
+      'price': 'Rp350K',
+      'rating': '4.9',
+      'freelancer': 'Raka Studio',
+    },
+    {
+      'title': 'Foto Event & Wisuda',
+      'category': 'Fotografi',
+      'price': 'Rp500K',
+      'rating': '4.8',
+      'freelancer': 'Malpoisz',
+    },
+    {
+      'title': 'Landing Page Modern',
+      'category': 'Web Dev',
+      'price': 'Rp1.2JT',
+      'rating': '5.0',
+      'freelancer': 'Bayu Dev',
+    },
   ];
 
   @override
-  void dispose() {
-    _pageController.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final user = context.watch<AuthProvider>().currentUser;
-    final userName = user?.name.split(' ').first ?? 'Guest';
-    final initials = userName.isNotEmpty ? userName[0].toUpperCase() : 'G';
+    final authProvider = context.watch<AuthProvider>();
+    final user = authProvider.currentUser;
+
+    if (user == null) {
+      return const Scaffold(
+        backgroundColor: AppColors.black,
+        body: Center(child: CircularProgressIndicator(color: AppColors.red)),
+      );
+    }
+
+    final userName = user.name.split(' ').first;
+    final initials = userName.isNotEmpty ? userName[0].toUpperCase() : 'U';
 
     return Scaffold(
       backgroundColor: AppColors.black,
       body: SafeArea(
-        child: CustomScrollView(
-          slivers: [
-            SliverToBoxAdapter(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // App Bar
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Column(
+        child: RefreshIndicator(
+          color: AppColors.red,
+          backgroundColor: AppColors.dark,
+          onRefresh: () async {
+            await Future.delayed(const Duration(milliseconds: 800));
+          },
+          child: CustomScrollView(
+            slivers: [
+              /// HEADER
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      /// TOP BAR
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'KERJA//IN',
+                                  style: AppTextStyles.headingLarge.copyWith(
+                                    fontSize: 22,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  'Temukan freelancer terbaik hari ini.',
+                                  style: AppTextStyles.bodyMedium.copyWith(
+                                    color: AppColors.textGray,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+
+                          /// PROFILE
+                          Container(
+                            width: 46,
+                            height: 46,
+                            decoration: BoxDecoration(
+                              color: AppColors.red,
+                              border: Border.all(
+                                color: AppColors.lightGray,
+                                width: 1,
+                              ),
+                            ),
+                            alignment: Alignment.center,
+                            child: Text(
+                              initials,
+                              style: AppTextStyles.headingLarge.copyWith(
+                                color: AppColors.white,
+                                fontSize: 18,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+
+                      const SizedBox(height: 28),
+
+                      /// HERO CARD
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(20),
+                        decoration: BoxDecoration(
+                          color: AppColors.dark,
+                          border: Border.all(
+                            color: AppColors.lightGray,
+                            width: 1,
+                          ),
+                        ),
+                        child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Halo, $userName 👋',
-                              style: AppTextStyles.headingLarge.copyWith(fontSize: 18),
+                              'HALO $userName',
+                              style: AppTextStyles.labelRed.copyWith(
+                                fontSize: 11,
+                              ),
                             ),
-                            const SizedBox(height: 4),
+                            const SizedBox(height: 14),
                             Text(
-                              'Mau cari jasa apa hari ini?',
+                              'Kerjakan ide.\nBangun relasi.\nHasilkan karya.',
+                              style: AppTextStyles.displayLarge.copyWith(
+                                fontSize: 30,
+                                height: 1.2,
+                              ),
+                            ),
+                            const SizedBox(height: 14),
+                            Text(
+                              'Eksplor layanan profesional mulai dari desain, fotografi, web development hingga digital marketing.',
                               style: AppTextStyles.bodyMedium.copyWith(
                                 color: AppColors.textGray,
-                                fontSize: 13,
+                                height: 1.6,
                               ),
                             ),
-                          ],
-                        ),
-                        Stack(
-                          children: [
-                            CircleAvatar(
-                              radius: 20,
-                              backgroundColor: AppColors.red,
-                              child: Text(
-                                initials,
-                                style: AppTextStyles.bodyLarge.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 14,
-                                ),
-                              ),
-                            ),
-                            Positioned(
-                              top: 0,
-                              right: 0,
-                              child: Container(
-                                width: 10,
-                                height: 10,
-                                decoration: BoxDecoration(
-                                  color: AppColors.red,
-                                  shape: BoxShape.circle,
-                                  border: Border.all(color: AppColors.black, width: 2),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
+                            const SizedBox(height: 24),
 
-                  // Search Bar
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: GestureDetector(
-                      onTap: () {
-                        // Action for searching
-                      },
-                      child: Container(
-                        height: 48,
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        decoration: BoxDecoration(
-                          color: AppColors.midGray,
-                          border: Border.all(color: AppColors.lightGray, width: 1),
-                          borderRadius: BorderRadius.zero,
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Container(
+                                    height: 48,
+                                    decoration: BoxDecoration(
+                                      color: AppColors.red,
+                                      border: Border.all(color: AppColors.red),
+                                    ),
+                                    child: Center(
+                                      child: Text(
+                                        'Eksplor Sekarang',
+                                        style: AppTextStyles.bodyMedium
+                                            .copyWith(
+                                              color: AppColors.white,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Container(
+                                  width: 48,
+                                  height: 48,
+                                  decoration: BoxDecoration(
+                                    border: Border.all(
+                                      color: AppColors.lightGray,
+                                    ),
+                                  ),
+                                  child: const Icon(
+                                    LucideIcons.arrowRight,
+                                    color: AppColors.white,
+                                    size: 18,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
                         ),
+                      ),
+
+                      const SizedBox(height: 28),
+
+                      /// SEARCH
+                      Container(
+                        height: 52,
+                        decoration: BoxDecoration(
+                          color: AppColors.dark,
+                          border: Border.all(
+                            color: AppColors.lightGray,
+                            width: 1,
+                          ),
+                        ),
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
                         child: Row(
                           children: [
-                            const Icon(LucideIcons.search, color: AppColors.textGray, size: 18),
-                            const SizedBox(width: 8),
-                            Text(
-                              'Cari layanan, freelancer...',
-                              style: AppTextStyles.bodyMedium.copyWith(
-                                color: AppColors.textGray,
-                                fontSize: 14,
+                            const Icon(
+                              LucideIcons.search,
+                              color: AppColors.textGray,
+                              size: 18,
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: TextField(
+                                style: AppTextStyles.bodyMedium.copyWith(
+                                  color: AppColors.white,
+                                ),
+                                decoration: InputDecoration(
+                                  border: InputBorder.none,
+                                  hintText: 'Cari layanan atau freelancer...',
+                                  hintStyle: AppTextStyles.bodyMedium.copyWith(
+                                    color: AppColors.textGray,
+                                  ),
+                                ),
                               ),
                             ),
                           ],
                         ),
                       ),
-                    ),
-                  ),
-                  const SizedBox(height: 24),
 
-                  // Category Chips
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: Text(
-                      'Kategori',
-                      style: AppTextStyles.headingLarge.copyWith(fontSize: 16),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: Row(
-                      children: _categories.map((cat) {
-                        final isSelected = _selectedCategory == cat;
-                        return GestureDetector(
-                          onTap: () => setState(() => _selectedCategory = cat),
-                          child: Container(
-                            margin: const EdgeInsets.only(right: 8),
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                            decoration: BoxDecoration(
-                              color: isSelected ? AppColors.red : AppColors.midGray,
-                              border: Border.all(
-                                color: isSelected ? AppColors.red : AppColors.lightGray,
-                                width: 1,
+                      const SizedBox(height: 24),
+
+                      /// CATEGORY
+                      SizedBox(
+                        height: 42,
+                        child: ListView.separated(
+                          scrollDirection: Axis.horizontal,
+                          itemCount: _categories.length,
+                          separatorBuilder: (_, __) =>
+                              const SizedBox(width: 10),
+                          itemBuilder: (context, index) {
+                            final category = _categories[index];
+                            final active = _selectedCategory == category;
+
+                            return GestureDetector(
+                              onTap: () {
+                                setState(() {
+                                  _selectedCategory = category;
+                                });
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: active
+                                      ? AppColors.red
+                                      : AppColors.dark,
+                                  border: Border.all(
+                                    color: active
+                                        ? AppColors.red
+                                        : AppColors.lightGray,
+                                  ),
+                                ),
+                                alignment: Alignment.center,
+                                child: Text(
+                                  category,
+                                  style: AppTextStyles.bodyMedium.copyWith(
+                                    color: active
+                                        ? AppColors.white
+                                        : AppColors.textGray,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
                               ),
-                              borderRadius: BorderRadius.zero,
-                            ),
-                            child: Text(
-                              cat,
-                              style: AppTextStyles.bodyMedium.copyWith(
-                                color: isSelected ? AppColors.white : AppColors.textGray,
-                                fontSize: 13,
-                              ),
-                            ),
-                          ),
-                        );
-                      }).toList(),
-                    ),
+                            );
+                          },
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 24),
-
-                  // Banner Section
-                  SizedBox(
-                    height: 160,
-                    child: PageView(
-                      controller: _pageController,
-                      onPageChanged: (index) {
-                        setState(() => _currentBannerPage = index);
-                      },
-                      children: [
-                        _buildBannerCard('Populer Minggu Ini', 'Layanan desain grafis', 'TRENDING'),
-                        _buildBannerCard('Freelancer Baru', 'Temukan talenta segar', 'NEW'),
-                        _buildBannerCard('Promo Spesial', 'Diskon hingga 50%', 'PROMO'),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: List.generate(3, (index) {
-                      final isActive = _currentBannerPage == index;
-                      return AnimatedContainer(
-                        duration: const Duration(milliseconds: 300),
-                        margin: const EdgeInsets.symmetric(horizontal: 4),
-                        width: isActive ? 24 : 8,
-                        height: 3,
-                        color: isActive ? AppColors.red : AppColors.lightGray,
-                      );
-                    }),
-                  ),
-                  const SizedBox(height: 32),
-
-                  // Layanan Populer
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'Layanan Populer',
-                          style: AppTextStyles.headingLarge.copyWith(fontSize: 16),
-                        ),
-                        TextButton(
-                          onPressed: () {},
-                          style: TextButton.styleFrom(
-                            padding: EdgeInsets.zero,
-                            minimumSize: Size.zero,
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          ),
-                          child: Text(
-                            'Lihat Semua',
-                            style: AppTextStyles.bodyMedium.copyWith(
-                              color: AppColors.red,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: Row(
-                      children: const [
-                        ServiceCard(
-                          id: '1',
-                          category: 'Desain',
-                          title: 'Logo Design Professional untuk Startup',
-                          freelancerName: 'Budi Santoso',
-                          freelancerInitials: 'B',
-                          price: 'Rp 500.000',
-                        ),
-                        ServiceCard(
-                          id: '2',
-                          category: 'Web Dev',
-                          title: 'Bikin Website Company Profile',
-                          freelancerName: 'Dewi Lestari',
-                          freelancerInitials: 'D',
-                          price: 'Rp 1.500.000',
-                        ),
-                        ServiceCard(
-                          id: '3',
-                          category: 'Video',
-                          title: 'Video Editing Youtube & Reels',
-                          freelancerName: 'Reza Rahardian',
-                          freelancerInitials: 'R',
-                          price: 'Rp 300.000',
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 32),
-
-                  // Freelancer Terbaik
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'Freelancer Terbaik',
-                          style: AppTextStyles.headingLarge.copyWith(fontSize: 16),
-                        ),
-                        TextButton(
-                          onPressed: () {},
-                          style: TextButton.styleFrom(
-                            padding: EdgeInsets.zero,
-                            minimumSize: Size.zero,
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          ),
-                          child: Text(
-                            'Lihat Semua',
-                            style: AppTextStyles.bodyMedium.copyWith(
-                              color: AppColors.red,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: Row(
-                      children: const [
-                        FreelancerCard(
-                          name: 'Budi Santoso',
-                          initials: 'B',
-                          category: 'Graphic Designer',
-                          rating: '4.9',
-                          reviews: '24',
-                        ),
-                        FreelancerCard(
-                          name: 'Dewi Lestari',
-                          initials: 'D',
-                          category: 'Web Developer',
-                          rating: '5.0',
-                          reviews: '48',
-                        ),
-                        FreelancerCard(
-                          name: 'Reza Rahardian',
-                          initials: 'R',
-                          category: 'Video Editor',
-                          rating: '4.8',
-                          reviews: '16',
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 40),
-                ],
+                ),
               ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 
-  Widget _buildBannerCard(String title, String subtitle, String label) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 20),
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppColors.dark,
-        border: Border.all(color: AppColors.lightGray, width: 1),
-        borderRadius: BorderRadius.zero,
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  label,
-                  style: AppTextStyles.labelRed.copyWith(fontSize: 11),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  title,
-                  style: AppTextStyles.headingLarge.copyWith(fontSize: 18),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  subtitle,
-                  style: AppTextStyles.bodyMedium.copyWith(
-                    color: AppColors.textGray,
-                    fontSize: 12,
+              /// TRENDING
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 32, 20, 16),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Trending Services',
+                        style: AppTextStyles.headingLarge.copyWith(
+                          fontSize: 18,
+                        ),
+                      ),
+                      Text(
+                        'Lihat Semua',
+                        style: AppTextStyles.bodyMedium.copyWith(
+                          color: AppColors.red,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ],
-            ),
+              ),
+
+              /// SERVICES
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                sliver: SliverList.builder(
+                  itemCount: _services.length,
+                  itemBuilder: (context, index) {
+                    final service = _services[index];
+
+                    return Container(
+                      margin: const EdgeInsets.only(bottom: 16),
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: AppColors.dark,
+                        border: Border.all(
+                          color: AppColors.lightGray,
+                          width: 1,
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          /// THUMBNAIL
+                          Container(
+                            height: 140,
+                            width: double.infinity,
+                            decoration: BoxDecoration(
+                              color: AppColors.midGray,
+                              border: Border.all(color: AppColors.lightGray),
+                            ),
+                            alignment: Alignment.center,
+                            child: const Icon(
+                              LucideIcons.image,
+                              color: AppColors.textGray,
+                              size: 32,
+                            ),
+                          ),
+
+                          const SizedBox(height: 16),
+
+                          /// CATEGORY
+                          Text(
+                            service['category'],
+                            style: AppTextStyles.labelRed.copyWith(
+                              fontSize: 10,
+                            ),
+                          ),
+
+                          const SizedBox(height: 8),
+
+                          /// TITLE
+                          Text(
+                            service['title'],
+                            style: AppTextStyles.headingLarge.copyWith(
+                              fontSize: 18,
+                            ),
+                          ),
+
+                          const SizedBox(height: 8),
+
+                          /// FREELANCER
+                          Row(
+                            children: [
+                              const Icon(
+                                LucideIcons.user,
+                                color: AppColors.textGray,
+                                size: 14,
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                service['freelancer'],
+                                style: AppTextStyles.bodyMedium.copyWith(
+                                  color: AppColors.textGray,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            ],
+                          ),
+
+                          const SizedBox(height: 16),
+
+                          /// FOOTER
+                          Row(
+                            children: [
+                              Row(
+                                children: [
+                                  const Icon(
+                                    LucideIcons.star,
+                                    color: AppColors.red,
+                                    size: 14,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    service['rating'],
+                                    style: AppTextStyles.bodyMedium.copyWith(
+                                      color: AppColors.white,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const Spacer(),
+                              Text(
+                                service['price'],
+                                style: AppTextStyles.headingLarge.copyWith(
+                                  color: AppColors.red,
+                                  fontSize: 18,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ),
+
+              /// BOTTOM SPACE
+              const SliverToBoxAdapter(child: SizedBox(height: 120)),
+            ],
           ),
-          Container(
-            width: 60,
-            height: 60,
-            color: AppColors.red,
-          ),
-        ],
+        ),
       ),
     );
   }

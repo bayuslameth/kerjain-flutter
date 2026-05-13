@@ -9,4 +9,8 @@ class AppColors {
   static const lightGray = Color(0xFF2A2A2A);
   static const textGray = Color(0xFF888888);
   static const surface = Color(0xFF141414);
+
+  static const error = Color(0xFFE8192C);
+  static const divider = Color(0xFF2A2A2A);
+  static const textMuted = Color(0xFF888888);
 }

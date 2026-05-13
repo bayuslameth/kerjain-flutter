@@ -7,11 +7,7 @@ class BottomNav extends StatelessWidget {
   final int currentIndex;
   final Function(int) onTap;
 
-  const BottomNav({
-    super.key,
-    required this.currentIndex,
-    required this.onTap,
-  });
+  const BottomNav({super.key, required this.currentIndex, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -19,9 +15,7 @@ class BottomNav extends StatelessWidget {
       height: 64,
       decoration: const BoxDecoration(
         color: AppColors.surface,
-        border: Border(
-          top: BorderSide(color: AppColors.lightGray, width: 1),
-        ),
+        border: Border(top: BorderSide(color: AppColors.lightGray, width: 1)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -50,11 +44,7 @@ class BottomNav extends StatelessWidget {
             if (isActive)
               Positioned(
                 top: 0,
-                child: Container(
-                  width: 40,
-                  height: 2,
-                  color: AppColors.red,
-                ),
+                child: Container(width: 40, height: 2, color: AppColors.red),
               ),
             Column(
               mainAxisAlignment: MainAxisAlignment.center,

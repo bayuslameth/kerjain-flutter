@@ -24,7 +24,12 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
   String _selectedCategory = 'Pilih kategori';
   bool _isActive = true;
 
-  final List<String> _categories = ['Desain', 'Programming', 'Video', 'Marketing'];
+  final List<String> _categories = [
+    'Desain',
+    'Programming',
+    'Video',
+    'Marketing',
+  ];
 
   @override
   void dispose() {
@@ -42,7 +47,9 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
       builder: (context) {
         return Container(
           decoration: const BoxDecoration(
-            border: Border(top: BorderSide(color: AppColors.lightGray, width: 1)),
+            border: Border(
+              top: BorderSide(color: AppColors.lightGray, width: 1),
+            ),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -50,9 +57,18 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
               ..._categories.map((cat) {
                 final isSelected = _selectedCategory == cat;
                 return ListTile(
-                  title: Text(cat, style: AppTextStyles.bodyMedium.copyWith(color: AppColors.white)),
-                  trailing: isSelected ? const Icon(LucideIcons.check, color: AppColors.red) : null,
-                  shape: const Border(bottom: BorderSide(color: AppColors.lightGray, width: 1)),
+                  title: Text(
+                    cat,
+                    style: AppTextStyles.bodyMedium.copyWith(
+                      color: AppColors.white,
+                    ),
+                  ),
+                  trailing: isSelected
+                      ? const Icon(LucideIcons.check, color: AppColors.red)
+                      : null,
+                  shape: const Border(
+                    bottom: BorderSide(color: AppColors.lightGray, width: 1),
+                  ),
                   onTap: () {
                     setState(() => _selectedCategory = cat);
                     Navigator.pop(context);
@@ -73,7 +89,10 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
       backgroundColor: AppColors.black,
       appBar: AppBar(
         backgroundColor: AppColors.black,
-        title: Text(widget.isEdit ? 'Edit Layanan' : 'Tambah Layanan', style: AppTextStyles.bodyLarge.copyWith(fontWeight: FontWeight.w600)),
+        title: Text(
+          widget.isEdit ? 'Edit Layanan' : 'Tambah Layanan',
+          style: AppTextStyles.bodyLarge.copyWith(fontWeight: FontWeight.w600),
+        ),
         leading: IconButton(
           icon: const Icon(LucideIcons.arrowLeft, color: AppColors.white),
           onPressed: () => context.pop(),
@@ -92,9 +111,7 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
             children: [
               SizedBox(
                 height: 180,
-                child: KerjainImagePicker(
-                  onImageSelected: (file) {},
-                ),
+                child: KerjainImagePicker(onImageSelected: (file) {}),
               ),
               const SizedBox(height: 16),
 
@@ -105,7 +122,12 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
               ),
               const SizedBox(height: 12),
 
-              Text('Kategori', style: AppTextStyles.bodyMedium.copyWith(color: AppColors.white)),
+              Text(
+                'Kategori',
+                style: AppTextStyles.bodyMedium.copyWith(
+                  color: AppColors.white,
+                ),
+              ),
               const SizedBox(height: 8),
               GestureDetector(
                 onTap: _showCategoryPicker,
@@ -121,12 +143,18 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
                       Text(
                         _selectedCategory,
                         style: AppTextStyles.bodyLarge.copyWith(
-                          color: _selectedCategory == 'Pilih kategori' ? AppColors.textGray : AppColors.white,
+                          color: _selectedCategory == 'Pilih kategori'
+                              ? AppColors.textGray
+                              : AppColors.white,
                           fontSize: 15,
                         ),
                       ),
                       const Spacer(),
-                      const Icon(LucideIcons.chevronDown, color: AppColors.textGray, size: 20),
+                      const Icon(
+                        LucideIcons.chevronDown,
+                        color: AppColors.textGray,
+                        size: 20,
+                      ),
                     ],
                   ),
                 ),
@@ -151,12 +179,15 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
 
               Row(
                 children: [
-                  Text('Status Layanan (Aktif)', style: AppTextStyles.bodyLarge.copyWith(fontSize: 14)),
+                  Text(
+                    'Status Layanan (Aktif)',
+                    style: AppTextStyles.bodyLarge.copyWith(fontSize: 14),
+                  ),
                   const Spacer(),
                   Switch(
                     value: _isActive,
                     onChanged: (val) => setState(() => _isActive = val),
-                    activeColor: AppColors.red,
+                    activeThumbColor: AppColors.red,
                     activeTrackColor: AppColors.red.withOpacity(0.5),
                     inactiveThumbColor: AppColors.textGray,
                     inactiveTrackColor: AppColors.midGray,
@@ -174,7 +205,10 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
                     // Save logic
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
-                        content: Text('Layanan berhasil disimpan', style: TextStyle(color: AppColors.white)),
+                        content: Text(
+                          'Layanan berhasil disimpan',
+                          style: TextStyle(color: AppColors.white),
+                        ),
                         backgroundColor: AppColors.red,
                       ),
                     );

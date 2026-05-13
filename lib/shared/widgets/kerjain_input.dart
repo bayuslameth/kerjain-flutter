@@ -51,7 +51,10 @@ class KerjainInput extends StatelessWidget {
             ),
             filled: true,
             fillColor: AppColors.midGray,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 16,
+            ),
             border: const OutlineInputBorder(
               borderRadius: BorderRadius.zero,
               borderSide: BorderSide(color: AppColors.lightGray, width: 1),
@@ -74,9 +77,7 @@ class KerjainInput extends StatelessWidget {
             ),
             suffixIcon: suffixIcon,
             errorText: errorText,
-            errorStyle: AppTextStyles.bodySmall.copyWith(
-              color: AppColors.red,
-            ),
+            errorStyle: AppTextStyles.bodySmall.copyWith(color: AppColors.red),
           ),
         ),
       ],

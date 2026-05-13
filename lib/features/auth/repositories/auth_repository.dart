@@ -1,6 +1,4 @@
-import 'package:dio/dio.dart';
 import '../../../core/network/api_client.dart';
-import '../../../core/network/api_endpoints.dart';
 import '../../../core/storage/local_storage.dart';
 import '../models/user_model.dart';
 import 'dart:convert';
@@ -12,8 +10,8 @@ class AuthRepository {
   AuthRepository({
     required ApiClient apiClient,
     required LocalStorage localStorage,
-  })  : _apiClient = apiClient,
-        _localStorage = localStorage;
+  }) : _apiClient = apiClient,
+       _localStorage = localStorage;
 
   Future<UserModel> login(String email, String password) async {
     try {
@@ -40,17 +38,17 @@ class AuthRepository {
     }
   }
 
-  Future<UserModel> register(String name, String email, String password, String role) async {
+  Future<UserModel> register(
+    String name,
+    String email,
+    String password,
+    String role,
+  ) async {
     try {
       await Future.delayed(const Duration(seconds: 2));
-      
+
       final token = 'dummy_token_123';
-      final user = UserModel(
-        id: 1,
-        name: name,
-        email: email,
-        role: role,
-      );
+      final user = UserModel(id: 1, name: name, email: email, role: role);
 
       await _localStorage.saveToken(token);
       await _localStorage.saveUser(jsonEncode(user.toJson()));

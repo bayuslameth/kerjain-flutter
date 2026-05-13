@@ -33,22 +33,28 @@ class _LoginScreenState extends State<LoginScreen> {
   void _handleLogin() async {
     setState(() {
       _emailError = Validators.email(_emailController.text);
-      _passwordError = Validators.required(_passwordController.text, 'Password');
+      _passwordError = Validators.required(
+        _passwordController.text,
+        'Password',
+      );
     });
 
     if (_emailError == null && _passwordError == null) {
       final success = await context.read<AuthProvider>().login(
-            _emailController.text,
-            _passwordController.text,
-          );
-      
+        _emailController.text,
+        _passwordController.text,
+      );
+
       if (success && mounted) {
         context.go('/home');
       } else if (mounted) {
         final error = context.read<AuthProvider>().errorMessage;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(error ?? 'Login gagal', style: const TextStyle(color: AppColors.white)),
+            content: Text(
+              error ?? 'Login gagal',
+              style: const TextStyle(color: AppColors.white),
+            ),
             backgroundColor: AppColors.red,
           ),
         );
@@ -66,14 +72,20 @@ class _LoginScreenState extends State<LoginScreen> {
         child: SingleChildScrollView(
           child: ConstrainedBox(
             constraints: BoxConstraints(
-              minHeight: MediaQuery.of(context).size.height - MediaQuery.of(context).padding.top - MediaQuery.of(context).padding.bottom,
+              minHeight:
+                  MediaQuery.of(context).size.height -
+                  MediaQuery.of(context).padding.top -
+                  MediaQuery.of(context).padding.bottom,
             ),
             child: IntrinsicHeight(
               child: Column(
                 children: [
                   // TOP SECTION
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 24,
+                      vertical: 40,
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -83,7 +95,9 @@ class _LoginScreenState extends State<LoginScreen> {
                             children: [
                               TextSpan(
                                 text: 'KERJA',
-                                style: AppTextStyles.displayLarge.copyWith(fontSize: 24),
+                                style: AppTextStyles.displayLarge.copyWith(
+                                  fontSize: 24,
+                                ),
                               ),
                               TextSpan(
                                 text: '//',
@@ -94,7 +108,9 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                               TextSpan(
                                 text: 'IN',
-                                style: AppTextStyles.displayLarge.copyWith(fontSize: 24),
+                                style: AppTextStyles.displayLarge.copyWith(
+                                  fontSize: 24,
+                                ),
                               ),
                             ],
                           ),
@@ -105,14 +121,17 @@ class _LoginScreenState extends State<LoginScreen> {
                             children: [
                               TextSpan(
                                 text: 'Selamat\nDatang\n',
-                                style: AppTextStyles.displayLarge.copyWith(fontSize: 40),
+                                style: AppTextStyles.displayLarge.copyWith(
+                                  fontSize: 40,
+                                ),
                               ),
                               WidgetSpan(
                                 child: Stack(
                                   children: [
                                     Text(
                                       'Kembali.',
-                                      style: AppTextStyles.displayLarge.copyWith(fontSize: 40),
+                                      style: AppTextStyles.displayLarge
+                                          .copyWith(fontSize: 40),
                                     ),
                                     Positioned(
                                       bottom: 4,
@@ -132,12 +151,14 @@ class _LoginScreenState extends State<LoginScreen> {
                         const SizedBox(height: 8),
                         Text(
                           'Masuk untuk lanjutkan.',
-                          style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textGray),
+                          style: AppTextStyles.bodyMedium.copyWith(
+                            color: AppColors.textGray,
+                          ),
                         ),
                       ],
                     ),
                   ),
-                  
+
                   // BOTTOM SECTION
                   Expanded(
                     child: Container(
@@ -152,7 +173,9 @@ class _LoginScreenState extends State<LoginScreen> {
                         children: [
                           Text(
                             'Masuk ke KerjaIn',
-                            style: AppTextStyles.bodyLarge.copyWith(color: AppColors.textGray),
+                            style: AppTextStyles.bodyLarge.copyWith(
+                              color: AppColors.textGray,
+                            ),
                           ),
                           const SizedBox(height: 24),
                           KerjainInput(
@@ -162,7 +185,8 @@ class _LoginScreenState extends State<LoginScreen> {
                             keyboardType: TextInputType.emailAddress,
                             errorText: _emailError,
                             onChanged: (val) {
-                              if (_emailError != null) setState(() => _emailError = null);
+                              if (_emailError != null)
+                                setState(() => _emailError = null);
                             },
                           ),
                           const SizedBox(height: 16),
@@ -173,11 +197,14 @@ class _LoginScreenState extends State<LoginScreen> {
                             obscureText: _obscurePassword,
                             errorText: _passwordError,
                             onChanged: (val) {
-                              if (_passwordError != null) setState(() => _passwordError = null);
+                              if (_passwordError != null)
+                                setState(() => _passwordError = null);
                             },
                             suffixIcon: IconButton(
                               icon: Icon(
-                                _obscurePassword ? LucideIcons.eyeOff : LucideIcons.eye,
+                                _obscurePassword
+                                    ? LucideIcons.eyeOff
+                                    : LucideIcons.eye,
                                 color: AppColors.textGray,
                                 size: 20,
                               ),
@@ -212,45 +239,6 @@ class _LoginScreenState extends State<LoginScreen> {
                             onPressed: _handleLogin,
                             isLoading: isLoading,
                           ),
-                          const SizedBox(height: 20),
-                          Row(
-                            children: [
-                              const Expanded(child: Divider(color: AppColors.lightGray)),
-                              Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 16),
-                                child: Text(
-                                  'atau',
-                                  style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textGray),
-                                ),
-                              ),
-                              const Expanded(child: Divider(color: AppColors.lightGray)),
-                            ],
-                          ),
-                          const SizedBox(height: 20),
-                          OutlinedButton(
-                            onPressed: () {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('Coming soon')),
-                              );
-                            },
-                            style: OutlinedButton.styleFrom(
-                              minimumSize: const Size(double.infinity, 52),
-                              backgroundColor: AppColors.midGray,
-                              side: const BorderSide(color: AppColors.lightGray),
-                              shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const Text('G', style: TextStyle(color: Colors.blue, fontWeight: FontWeight.bold, fontSize: 18)),
-                                const SizedBox(width: 8),
-                                Text(
-                                  'Lanjutkan dengan Google',
-                                  style: AppTextStyles.bodyMedium.copyWith(color: AppColors.white),
-                                ),
-                              ],
-                            ),
-                          ),
                           const Spacer(),
                           const SizedBox(height: 20),
                           Row(
@@ -258,14 +246,19 @@ class _LoginScreenState extends State<LoginScreen> {
                             children: [
                               Text(
                                 'Belum punya akun? ',
-                                style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textGray),
+                                style: AppTextStyles.bodyMedium.copyWith(
+                                  color: AppColors.textGray,
+                                ),
                               ),
                               GestureDetector(
                                 onTap: () => context.go('/register'),
                                 child: Container(
                                   decoration: const BoxDecoration(
                                     border: Border(
-                                      bottom: BorderSide(color: AppColors.red, width: 1),
+                                      bottom: BorderSide(
+                                        color: AppColors.red,
+                                        width: 1,
+                                      ),
                                     ),
                                   ),
                                   child: Text(
